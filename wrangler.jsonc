@@ -24,11 +24,16 @@
     "binding": "IMAGES"
   },
   "hyperdrive": [
-    {
-      "binding": "HYPERDRIVE",
-      "id": "00000000000000000000000000000000"
-    }
-  ],
+  {
+    "binding": "HYPERDRIVE",
+    "id": "ae26f3de2f6d4f0ba6ce914e4ca31743",
+    "remote": true
+  }
+],
+    "vars": {
+  "APP_URL": "https://social.watcheria.cloud",
+  "TRUSTED_IP_HEADER": "cf-connecting-ip"
+},
   "observability": {
     "enabled": true
   }

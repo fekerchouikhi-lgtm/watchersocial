@@ -261,6 +261,7 @@ function createNodeClient(): SqlClient {
 
 /**
  * Local development database using PGlite.
+ * Never use this database inside Cloudflare Workers.
  */
 function createPgliteClient(): SqlClient {
   const dataDir =
@@ -312,10 +313,11 @@ function createPgliteClient(): SqlClient {
 /**
  * Main database selector.
  *
- * Priority:
- * 1. Cloudflare Hyperdrive
- * 2. Node PostgreSQL using DATABASE_URL
- * 3. Local PGlite
+ * Production:
+ *   Cloudflare Workers -> Hyperdrive only.
+ *
+ * Development:
+ *   Node.js -> DATABASE_URL or local PGlite.
  */
 export function db(): SqlClient {
   const cf = cloudflareContext();
@@ -323,8 +325,20 @@ export function db(): SqlClient {
   const hyperdriveUrl =
     cf?.env?.HYPERDRIVE?.connectionString?.trim();
 
-  // Cloudflare Workers path.
-  if (hyperdriveUrl) {
+  // Detect Cloudflare Workers runtime.
+  const isCloudflareWorker =
+    typeof navigator !== "undefined" &&
+    /Cloudflare-Workers/i.test(navigator.userAgent);
+
+  // Cloudflare Workers: Hyperdrive is mandatory.
+  if (isCloudflareWorker) {
+    if (!hyperdriveUrl) {
+      throw new Error(
+        "[DB] HYPERDRIVE binding is missing or unavailable. " +
+        "PGlite fallback is disabled in Cloudflare Workers.",
+      );
+    }
+
     if (cf?.ctx) {
       const cached = cf.ctx.__watcherForumDb;
 
@@ -342,7 +356,7 @@ export function db(): SqlClient {
     return createHyperdriveClient(hyperdriveUrl);
   }
 
-  // Node.js path.
+  // Local Node.js development.
   if (globalThis.__watcherForumDb) {
     return globalThis.__watcherForumDb;
   }

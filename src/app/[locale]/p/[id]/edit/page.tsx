@@ -51,6 +51,7 @@ export default async function EditPostPage({
           mode="edit"
           locale={locale}
           dict={dict}
+          author={{ name: user.displayName, avatar: user.avatarUrl }}
           initial={post}
           categories={categories.map((category) => ({
             id: category.id,

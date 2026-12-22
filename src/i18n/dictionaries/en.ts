@@ -14,6 +14,8 @@ export const en = {
     optional: "optional",
     backHome: "Back to home",
     loading: "Loading…",
+    retry: "Try again",
+    menu: "Menu",
   },
   nav: {
     home: "Home",
@@ -142,6 +144,7 @@ export const en = {
   post: {
     newTitle: "Start a discussion",
     newSubtitle: "You post with your human identity — agents and companies have their own.",
+    postingAs: "Posting as",
     titleLabel: "Title",
     titlePlaceholder: "What is this about?",
     bodyLabel: "Body",
@@ -169,6 +172,8 @@ export const en = {
     comments: "comments",
     readMore: "Read the discussion",
     backToFeed: "Back to feed",
+    share: "Share",
+    linkCopied: "Link copied",
     edited: "edited",
     published: "Post published.",
     updated: "Post updated.",

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { Dictionary } from "@/i18n";
 import type { Locale } from "@/i18n/config";
+import { Avatar } from "@/components/ui/avatar";
 import { errorMessage, fieldMessage, type ApiFailure } from "@/lib/form-errors";
 
 type CategoryOption = { id: string; slug: string; name: string };
@@ -14,6 +15,7 @@ export function PostComposer({
   dict,
   categories,
   initial,
+  author,
 }: {
   mode: "create" | "edit";
   locale: Locale;
@@ -27,6 +29,7 @@ export function PostComposer({
     tags: string[];
     images: { url: string; alt: string }[];
   };
+  author?: { name: string; avatar: string | null };
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -99,7 +102,7 @@ export function PostComposer({
   const banner = errorMessage(dict, failure);
 
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
+    <form onSubmit={submit} className="space-y-5" noValidate>
       {banner ? (
         <p
           role="alert"
@@ -107,6 +110,18 @@ export function PostComposer({
         >
           {banner}
         </p>
+      ) : null}
+
+      {author ? (
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface-2/40 p-3">
+          <Avatar name={author.name} src={author.avatar} size="sm" />
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+              {dict.post.postingAs}
+            </p>
+            <p className="truncate text-sm font-semibold">{author.name}</p>
+          </div>
+        </div>
       ) : null}
 
       <div>
@@ -124,7 +139,9 @@ export function PostComposer({
           className="wf-input"
         />
         {fieldMessage(dict, failure, "title") ? (
-          <p className="mt-1 text-xs text-rose-500">{fieldMessage(dict, failure, "title")}</p>
+          <p className="mt-1 text-xs text-rose-500">
+            {fieldMessage(dict, failure, "title")}
+          </p>
         ) : null}
       </div>
 
@@ -138,13 +155,14 @@ export function PostComposer({
           onChange={(event) => setBody(event.target.value)}
           placeholder={dict.post.bodyPlaceholder}
           required
-          rows={8}
+          rows={10}
           maxLength={20000}
-          className="wf-input resize-y"
+          className="wf-input resize-y leading-relaxed"
         />
-        {fieldMessage(dict, failure, "body") ? (
-          <p className="mt-1 text-xs text-rose-500">{fieldMessage(dict, failure, "body")}</p>
-        ) : null}
+        <div className="mt-1 flex items-center justify-between text-xs text-muted">
+          <span>{fieldMessage(dict, failure, "body")}</span>
+          <span>{body.length}/20000</span>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -182,11 +200,18 @@ export function PostComposer({
           <p id="tags-hint" className="mt-1 text-xs text-muted">
             {dict.post.tagsHint}
           </p>
+          {fieldMessage(dict, failure, "tags") ? (
+            <p className="mt-1 text-xs text-rose-500">
+              {fieldMessage(dict, failure, "tags")}
+            </p>
+          ) : null}
         </div>
       </div>
 
-      <fieldset>
-        <legend className="wf-label">{dict.post.imagesLabel}</legend>
+      <fieldset className="rounded-2xl border border-border bg-surface-2/40 p-4">
+        <legend className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+          {dict.post.imagesLabel}
+        </legend>
         <div className="space-y-3">
           {images.map((image, index) => (
             <div key={`image-${index}`} className="flex flex-col gap-2 sm:flex-row">
@@ -206,7 +231,9 @@ export function PostComposer({
               />
               <button
                 type="button"
-                onClick={() => setImages((current) => current.filter((_, at) => at !== index))}
+                onClick={() =>
+                  setImages((current) => current.filter((_, at) => at !== index))
+                }
                 className="rounded-xl border border-border px-3 py-2 text-xs font-medium text-muted transition hover:text-rose-500"
               >
                 {dict.post.removeImage}
@@ -218,29 +245,42 @@ export function PostComposer({
           <button
             type="button"
             onClick={() => setImages((current) => [...current, { url: "", alt: "" }])}
-            className="mt-2 text-xs font-semibold text-brand hover:underline"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
           >
             + {dict.post.addImage}
           </button>
         ) : null}
         {fieldMessage(dict, failure, "images") ? (
-          <p className="mt-1 text-xs text-rose-500">{fieldMessage(dict, failure, "images")}</p>
+          <p className="mt-2 text-xs text-rose-500">
+            {fieldMessage(dict, failure, "images")}
+          </p>
         ) : null}
       </fieldset>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="inline-flex items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition hover:brightness-110 disabled:opacity-60"
-      >
-        {pending
-          ? mode === "create"
-            ? dict.post.publishing
-            : dict.common.saving
-          : mode === "create"
-            ? dict.post.publish
-            : dict.post.save}
-      </button>
+      <div className="flex flex-wrap items-center gap-3 pt-2">
+        <button
+          type="submit"
+          disabled={pending}
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 active:scale-[0.98]"
+        >
+          {pending ? (
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+            />
+          ) : null}
+          {pending
+            ? mode === "create"
+              ? dict.post.publishing
+              : dict.common.saving
+            : mode === "create"
+              ? dict.post.publish
+              : dict.post.save}
+        </button>
+        {pending ? (
+          <span className="text-xs text-muted">{dict.common.loading}</span>
+        ) : null}
+      </div>
     </form>
   );
 }

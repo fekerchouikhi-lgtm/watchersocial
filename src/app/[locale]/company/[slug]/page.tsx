@@ -69,122 +69,128 @@ export default async function CompanyPage({
   const isRepresentative = company.viewerRole !== null;
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-10">
-      <section className="wf-card p-7">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <Avatar name={company.name} src={company.logoUrl} size="lg" />
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">{company.name}</h1>
-              <IdentityBadge
-                kind={company.verified ? "verified-company" : "company"}
-                label={
-                  company.verified
-                    ? dict.profile.verifiedCompany
-                    : dict.profile.company
-                }
-              />
-              {company.verified && company.websiteDomain ? (
-                <span className="text-xs text-muted">{company.websiteDomain}</span>
-              ) : null}
+    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+      <section className="wf-card overflow-hidden">
+        <div className="h-24 bg-gradient-to-br from-amber-500/30 via-brand/20 to-surface-2 rtl:bg-gradient-to-bl sm:h-32" />
+        <div className="px-5 pb-6 sm:px-7">
+          <div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-end gap-4">
+              <div className="rounded-full border-4 border-surface bg-surface shadow-md">
+                <Avatar name={company.name} src={company.logoUrl} size="lg" />
+              </div>
+              <div className="min-w-0 pb-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-2xl font-semibold tracking-tight">
+                    {company.name}
+                  </h1>
+                  <IdentityBadge
+                    kind={company.verified ? "verified-company" : "company"}
+                    label={
+                      company.verified
+                        ? dict.profile.verifiedCompany
+                        : dict.profile.company
+                    }
+                  />
+                  {company.verified && company.websiteDomain ? (
+                    <span className="text-xs text-muted">{company.websiteDomain}</span>
+                  ) : null}
+                </div>
+                <p className="mt-0.5 text-sm text-muted">@{company.slug}</p>
+              </div>
             </div>
-            <p className="mt-1 text-sm text-muted">@{company.slug}</p>
 
-            <p className="mt-4 max-w-prose whitespace-pre-line text-sm leading-relaxed">
-              {company.description || (
-                <span className="text-muted">{dict.profile.noBio}</span>
-              )}
-            </p>
-
-            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-              {company.industry ? (
-                <span>
-                  {dict.companies.industryLabel}: {company.industry}
-                </span>
-              ) : null}
-              {company.location ? (
-                <span>
-                  {dict.companies.locationLabel}: {company.location}
-                </span>
-              ) : null}
-              {company.websiteUrl ? (
-                <a
-                  href={company.websiteUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="text-brand hover:underline"
-                >
-                  {dict.companies.website}
-                </a>
-              ) : null}
-            </p>
-
-            <p className="mt-4 text-xs text-muted">
-              {dict.profile.joined} · {formatDateTime(company.createdAt, locale)}
-            </p>
-
-            {company.owner ? (
-              <p className="mt-1 text-xs text-muted">
-                {dict.companies.managedBy}{" "}
+            <div className="flex shrink-0 flex-col items-end gap-2">
+              {isRepresentative ? (
                 <Link
-                  href={`/${locale}/u/${company.owner.username}`}
-                  className="font-medium text-brand hover:underline"
+                  href={`/${locale}/companies`}
+                  className="text-sm font-medium text-brand hover:underline"
                 >
-                  @{company.owner.username}
+                  {dict.companies.edit}
                 </Link>
-              </p>
-            ) : null}
-          </div>
-
-          <div className="flex shrink-0 flex-col items-end gap-2">
-            {isRepresentative ? (
-              <Link
-                href={`/${locale}/companies`}
-                className="text-sm font-medium text-brand hover:underline"
-              >
-                {dict.companies.edit}
-              </Link>
-            ) : (
-              <>
-                <FollowButton
-                  targetType="company"
-                  targetId={company.id}
-                  initialFollowing={following}
+              ) : (
+                <>
+                  <FollowButton
+                    targetType="company"
+                    targetId={company.id}
+                    initialFollowing={following}
+                    dict={dict}
+                    locale={locale}
+                    signedIn={Boolean(viewer)}
+                  />
+                  <ReportButton
+                    targetType="company"
+                    targetId={company.id}
+                    dict={dict}
+                    signedIn={Boolean(viewer)}
+                  />
+                </>
+              )}
+              {company.viewerRole === "owner" && !company.verified ? (
+                <CompanyVerification
+                  companyId={company.id}
+                  requested={company.verificationRequestedAt !== null}
                   dict={dict}
-                  locale={locale}
-                  signedIn={Boolean(viewer)}
                 />
-                <ReportButton
-                  targetType="company"
-                  targetId={company.id}
-                  dict={dict}
-                  signedIn={Boolean(viewer)}
-                />
-              </>
-            )}
-            {company.viewerRole === "owner" && !company.verified ? (
-              <CompanyVerification
-                companyId={company.id}
-                requested={company.verificationRequestedAt !== null}
-                dict={dict}
-              />
-            ) : null}
-          </div>
-        </div>
-
-        <dl className="mt-7 grid grid-cols-3 gap-3 border-t border-border pt-5 text-center">
-          {[
-            [company.followerCount, dict.profile.followers],
-            [company.postCount, dict.profile.posts],
-            [company.memberCount, dict.companies.representatives],
-          ].map(([value, label]) => (
-            <div key={String(label)}>
-              <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
-              <dd className="mt-1 text-lg font-semibold">{value}</dd>
+              ) : null}
             </div>
-          ))}
-        </dl>
+          </div>
+
+          <p className="mt-5 max-w-prose whitespace-pre-line text-sm leading-relaxed">
+            {company.description || <span className="text-muted">{dict.profile.noBio}</span>}
+          </p>
+
+          <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+            {company.industry ? (
+              <span>
+                {dict.companies.industryLabel}: {company.industry}
+              </span>
+            ) : null}
+            {company.location ? (
+              <span>
+                {dict.companies.locationLabel}: {company.location}
+              </span>
+            ) : null}
+            {company.websiteUrl ? (
+              <a
+                href={company.websiteUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="text-brand hover:underline"
+              >
+                {dict.companies.website}
+              </a>
+            ) : null}
+          </p>
+
+          <p className="mt-4 text-xs text-muted">
+            {dict.profile.joined} · {formatDateTime(company.createdAt, locale)}
+          </p>
+
+          {company.owner ? (
+            <p className="mt-1 text-xs text-muted">
+              {dict.companies.managedBy}{" "}
+              <Link
+                href={`/${locale}/u/${company.owner.username}`}
+                className="font-medium text-brand hover:underline"
+              >
+                @{company.owner.username}
+              </Link>
+            </p>
+          ) : null}
+
+          <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-border pt-5 text-center">
+            {[
+              [company.followerCount, dict.profile.followers],
+              [company.postCount, dict.profile.posts],
+              [company.memberCount, dict.companies.representatives],
+            ].map(([value, label]) => (
+              <div key={String(label)} className="rounded-xl bg-surface-2/60 px-2 py-3">
+                <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+                <dd className="mt-1 text-lg font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
 
       {members.length > 0 ? (
@@ -220,8 +226,10 @@ export default async function CompanyPage({
       ) : null}
 
       <section className="mt-10">
-        <h2 className="text-lg font-semibold">{dict.companies.recentPosts}</h2>
-        <div className="mt-4 space-y-4">
+        <h2 className="text-lg font-semibold tracking-tight">
+          {dict.companies.recentPosts}
+        </h2>
+        <div className="mt-4 space-y-5">
           {postsResult.posts.length === 0 ? (
             <p className="wf-card p-6 text-sm text-muted">{dict.companies.noPosts}</p>
           ) : (

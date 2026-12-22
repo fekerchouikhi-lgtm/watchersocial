@@ -14,6 +14,13 @@ const GLYPHS: Record<Kind, string> = {
   curious: "✦",
 };
 
+const ACTIVE_STYLES: Record<Kind, string> = {
+  like: "border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-300",
+  insightful: "border-violet-500/50 bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  support: "border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  curious: "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+};
+
 export function ReactionBar({
   target,
   id,
@@ -87,8 +94,8 @@ export function ReactionBar({
             title={dict.reactions[option]}
             className={
               active
-                ? "inline-flex items-center gap-1 rounded-full border border-brand/50 bg-brand/10 px-2 py-1 text-xs font-semibold text-brand transition"
-                : "inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2 py-1 text-xs text-muted transition hover:text-text disabled:opacity-60"
+                ? `inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${ACTIVE_STYLES[option]}`
+                : "inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-1 text-xs text-muted transition hover:text-text disabled:opacity-60"
             }
           >
             <span aria-hidden="true">{GLYPHS[option]}</span>
@@ -96,10 +103,12 @@ export function ReactionBar({
           </button>
         );
       })}
-      <span className="text-xs text-muted">
-        {count} {dict.post.reactions}
+      <span className="ms-1 inline-flex items-center rounded-full bg-surface-2 px-2 py-1 text-xs font-medium text-muted">
+        {count}
       </span>
-      {failed ? <span className="text-xs text-rose-500">{dict.errors.actionFailed}</span> : null}
+      {failed ? (
+        <span className="text-xs text-rose-500">{dict.errors.actionFailed}</span>
+      ) : null}
     </div>
   );
 }

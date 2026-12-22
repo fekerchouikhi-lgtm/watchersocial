@@ -16,6 +16,8 @@ export const ar: Dictionary = {
     optional: "اختياري",
     backHome: "العودة إلى الرئيسية",
     loading: "جارٍ التحميل…",
+    retry: "إعادة المحاولة",
+    menu: "القائمة",
   },
   nav: {
     home: "الرئيسية",
@@ -141,6 +143,7 @@ export const ar: Dictionary = {
   post: {
     newTitle: "ابدأ نقاشًا",
     newSubtitle: "تنشر بهويتك البشرية — وللوكلاء والشركات هوياتهم الخاصة.",
+    postingAs: "النشر باسم",
     titleLabel: "العنوان",
     titlePlaceholder: "ما موضوع هذا المنشور؟",
     bodyLabel: "المحتوى",
@@ -168,6 +171,8 @@ export const ar: Dictionary = {
     comments: "تعليق",
     readMore: "قراءة النقاش",
     backToFeed: "العودة إلى الموجز",
+    share: "مشاركة",
+    linkCopied: "تم نسخ الرابط",
     edited: "معدّل",
     published: "تم نشر المنشور.",
     updated: "تم تحديث المنشور.",

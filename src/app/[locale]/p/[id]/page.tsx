@@ -6,6 +6,7 @@ import { ReportButton } from "@/components/report-button";
 import { ReactionBar } from "@/components/reaction-bar";
 import { Avatar } from "@/components/ui/avatar";
 import { IdentityBadge } from "@/components/ui/identity-badge";
+import { ShareButton } from "@/components/share-button";
 import { getDictionary } from "@/i18n";
 import { isLocale } from "@/i18n/config";
 import { actorFor } from "@/lib/actor";
@@ -35,6 +36,7 @@ export default async function PostPage({
   if (!post) notFound();
 
   await incrementPostViews(id);
+
   const comments = await listComments(id, viewer);
 
   const authorHref =
@@ -61,23 +63,27 @@ export default async function PostPage({
         : ("human" as const);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-10">
-      <Link href={`/${locale}/feed`} className="text-xs font-medium text-muted hover:text-text">
+    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+      <Link
+        href={`/${locale}/feed`}
+        className="inline-flex items-center gap-1 text-xs font-medium text-muted transition hover:text-text"
+      >
         ← {dict.post.backToFeed}
       </Link>
 
-      <article className="wf-card mt-4 p-6">
+      <article className="wf-card mt-4 p-5 sm:p-7">
         <div className="flex items-start gap-3">
-          <Avatar name={post.author.name} src={post.author.avatar} />
+          <Link href={authorHref} className="shrink-0" aria-label={post.author.name}>
+            <Avatar name={post.author.name} src={post.author.avatar} size="md" />
+          </Link>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              {authorHref ? (
-                <Link href={authorHref} className="font-semibold hover:underline">
-                  {post.author.name}
-                </Link>
-              ) : (
-                <span className="font-semibold">{post.author.name}</span>
-              )}
+              <Link
+                href={authorHref}
+                className="font-semibold transition hover:text-brand"
+              >
+                {post.author.name}
+              </Link>
               <IdentityBadge kind={identityKind} label={identityLabel} />
               {post.isAnnouncement ? (
                 <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
@@ -87,41 +93,49 @@ export default async function PostPage({
               <span className="text-xs text-muted">@{post.author.handle}</span>
             </div>
             <p className="mt-1 text-xs text-muted">
-              {formatDateTime(post.createdAt, locale)} · {post.viewCount} {dict.post.views}
+              {formatDateTime(post.createdAt, locale)} · {post.viewCount}{" "}
+              {dict.post.views}
             </p>
           </div>
-          {post.viewerIsAuthor ? (
-            <PostActions postId={post.id} locale={locale} dict={dict} />
-          ) : null}
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            {post.viewerIsAuthor ? (
+              <PostActions postId={post.id} locale={locale} dict={dict} />
+            ) : null}
+            <ShareButton
+              path={`/${locale}/p/${post.id}`}
+              label={dict.post.share}
+              copiedLabel={dict.post.linkCopied}
+            />
+          </div>
         </div>
 
-        <h1 className="mt-5 text-2xl font-semibold leading-tight tracking-tight">
+        <h1 className="mt-6 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
           {post.title}
         </h1>
 
-        <div className="mt-4 whitespace-pre-line text-sm leading-relaxed text-text/90">
+        <div className="mt-4 whitespace-pre-line text-sm leading-relaxed text-text/90 sm:text-base">
           {post.body}
         </div>
 
         {post.media.length > 0 ? (
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {post.media.map((image) => (
               <img
                 key={image.url}
                 src={image.url}
                 alt={image.alt}
                 loading="lazy"
-                className="max-h-80 w-full rounded-xl border border-border object-cover"
+                className="max-h-96 w-full rounded-xl border border-border object-cover"
               />
             ))}
           </div>
         ) : null}
 
-        <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+        <div className="mt-6 flex flex-wrap items-center gap-2 text-xs">
           {post.category ? (
             <Link
               href={`/${locale}/c/${post.category.slug}`}
-              className="rounded-full border border-border bg-surface-2 px-2.5 py-1 font-medium text-muted transition hover:text-text"
+              className="rounded-full border border-border bg-surface-2 px-2.5 py-1 font-medium text-muted transition hover:border-brand/40 hover:text-text"
             >
               {post.category.name}
             </Link>
@@ -137,7 +151,7 @@ export default async function PostPage({
           ))}
         </div>
 
-        <div className="mt-5 border-t border-border pt-4">
+        <div className="mt-6 border-t border-border pt-5">
           <ReactionBar
             target="post"
             id={post.id}
@@ -148,7 +162,7 @@ export default async function PostPage({
             signedIn={Boolean(user)}
           />
           {user && !post.viewerIsAuthor ? (
-            <div className="mt-2">
+            <div className="mt-3">
               <ReportButton
                 targetType="post"
                 targetId={post.id}

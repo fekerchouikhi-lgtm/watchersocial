@@ -44,15 +44,18 @@ export function PostActions({
   }
 
   return (
-    <div className="flex items-center gap-3 text-xs">
-      <Link href={`/${locale}/p/${postId}/edit`} className="font-medium text-brand hover:underline">
-        {dict.profile.editProfile === "" ? "" : dict.post.editTitle}
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      <Link
+        href={`/${locale}/p/${postId}/edit`}
+        className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 font-medium text-text transition hover:border-brand/40 hover:text-brand"
+      >
+        {dict.post.editTitle}
       </Link>
       <button
         type="button"
         onClick={remove}
         disabled={pending}
-        className="font-medium text-muted transition hover:text-rose-500 disabled:opacity-60"
+        className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 font-medium text-rose-600 transition hover:border-rose-500/40 hover:bg-rose-500/5 disabled:opacity-60 dark:text-rose-300"
       >
         {pending ? dict.post.deleting : dict.post.deletePost}
       </button>

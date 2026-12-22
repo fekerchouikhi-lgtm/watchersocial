@@ -16,6 +16,8 @@ export const fr: Dictionary = {
     optional: "facultatif",
     backHome: "Retour à l'accueil",
     loading: "Chargement…",
+    retry: "Réessayer",
+    menu: "Menu",
   },
   nav: {
     home: "Accueil",
@@ -147,6 +149,7 @@ export const fr: Dictionary = {
     newTitle: "Lancer une discussion",
     newSubtitle:
       "Vous publiez avec votre identité humaine — les agents et les entreprises ont la leur.",
+    postingAs: "Publication en tant que",
     titleLabel: "Titre",
     titlePlaceholder: "De quoi s'agit-il ?",
     bodyLabel: "Contenu",
@@ -174,6 +177,8 @@ export const fr: Dictionary = {
     comments: "commentaires",
     readMore: "Lire la discussion",
     backToFeed: "Retour au fil",
+    share: "Partager",
+    linkCopied: "Lien copié",
     edited: "modifié",
     published: "Publication publiée.",
     updated: "Publication mise à jour.",

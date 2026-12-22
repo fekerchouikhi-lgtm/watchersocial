@@ -59,76 +59,86 @@ export default async function ProfilePage({
   const joined = formatDateTime(profile.created_at, locale);
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-10">
-      <section className="wf-card p-7">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <Avatar name={profile.display_name} src={profile.avatar_url} size="lg" />
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">{profile.display_name}</h1>
-              <IdentityBadge kind="human" label={dict.profile.human} />
+    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+      <section className="wf-card overflow-hidden">
+        <div className="h-24 bg-gradient-to-br from-brand/30 via-accent/20 to-surface-2 rtl:bg-gradient-to-bl sm:h-32" />
+        <div className="px-5 pb-6 sm:px-7">
+          <div className="-mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex items-end gap-4">
+              <div className="rounded-full border-4 border-surface bg-surface shadow-md">
+                <Avatar name={profile.display_name} src={profile.avatar_url} size="lg" />
+              </div>
+              <div className="min-w-0 pb-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-2xl font-semibold tracking-tight">
+                    {profile.display_name}
+                  </h1>
+                  <IdentityBadge kind="human" label={dict.profile.human} />
+                </div>
+                <p className="mt-0.5 text-sm text-muted">@{profile.username}</p>
+              </div>
             </div>
-            <p className="mt-1 text-sm text-muted">@{profile.username}</p>
 
-            <p className="mt-4 max-w-prose whitespace-pre-line text-sm leading-relaxed">
-              {profile.bio || <span className="text-muted">{dict.profile.noBio}</span>}
-            </p>
-
-            <p className="mt-4 text-xs text-muted">
-              {dict.profile.joined} · {joined}
-            </p>
+            <div className="flex shrink-0 flex-col items-end gap-2">
+              {isSelf ? (
+                <>
+                  <span className="text-xs font-medium text-muted">{dict.profile.ownProfile}</span>
+                  <Link
+                    href={`/${locale}/settings`}
+                    className="text-sm font-medium text-brand hover:underline"
+                  >
+                    {dict.profile.editProfile}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <FollowButton
+                    targetType="profile"
+                    targetId={profile.id}
+                    initialFollowing={following}
+                    dict={dict}
+                    locale={locale}
+                    signedIn={Boolean(viewer)}
+                  />
+                  <ReportButton
+                    targetType="profile"
+                    targetId={profile.id}
+                    dict={dict}
+                    signedIn={Boolean(viewer)}
+                  />
+                </>
+              )}
+            </div>
           </div>
 
-          <div className="flex shrink-0 flex-col items-end gap-2">
-            {isSelf ? (
-              <>
-                <span className="text-xs font-medium text-muted">{dict.profile.ownProfile}</span>
-                <Link
-                  href={`/${locale}/settings`}
-                  className="text-sm font-medium text-brand hover:underline"
-                >
-                  {dict.profile.editProfile}
-                </Link>
-              </>
-            ) : (
-              <>
-                <FollowButton
-                  targetType="profile"
-                  targetId={profile.id}
-                  initialFollowing={following}
-                  dict={dict}
-                  locale={locale}
-                  signedIn={Boolean(viewer)}
-                />
-                <ReportButton
-                  targetType="profile"
-                  targetId={profile.id}
-                  dict={dict}
-                  signedIn={Boolean(viewer)}
-                />
-              </>
-            )}
-          </div>
+          <p className="mt-5 max-w-prose whitespace-pre-line text-sm leading-relaxed">
+            {profile.bio || <span className="text-muted">{dict.profile.noBio}</span>}
+          </p>
+
+          <p className="mt-4 text-xs text-muted">
+            {dict.profile.joined} · {joined}
+          </p>
+
+          <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-border pt-5 text-center">
+            {[
+              [counts.followers, dict.profile.followers],
+              [counts.following, dict.profile.following],
+              [counts.posts, dict.profile.posts],
+            ].map(([value, label]) => (
+              <div key={String(label)} className="rounded-xl bg-surface-2/60 px-2 py-3">
+                <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
+                <dd className="mt-1 text-lg font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-
-        <dl className="mt-7 grid grid-cols-3 gap-3 border-t border-border pt-5 text-center">
-          {[
-            [counts.followers, dict.profile.followers],
-            [counts.following, dict.profile.following],
-            [counts.posts, dict.profile.posts],
-          ].map(([value, label]) => (
-            <div key={String(label)}>
-              <dt className="text-xs uppercase tracking-wide text-muted">{label}</dt>
-              <dd className="mt-1 text-lg font-semibold">{value}</dd>
-            </div>
-          ))}
-        </dl>
       </section>
 
       <section className="mt-10">
-        <h2 className="text-lg font-semibold">{dict.profile.recentPosts}</h2>
-        <div className="mt-4 space-y-4">
+        <h2 className="text-lg font-semibold tracking-tight">
+          {dict.profile.recentPosts}
+        </h2>
+        <div className="mt-4 space-y-5">
           {postsResult.posts.length === 0 ? (
             <p className="wf-card p-6 text-sm text-muted">{dict.profile.noPosts}</p>
           ) : (

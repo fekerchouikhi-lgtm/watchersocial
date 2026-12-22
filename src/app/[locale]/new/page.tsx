@@ -43,6 +43,7 @@ export default async function NewPostPage({
           mode="create"
           locale={locale}
           dict={dict}
+          author={{ name: user.displayName, avatar: user.avatarUrl }}
           categories={categories.map((category) => ({
             id: category.id,
             slug: category.slug,

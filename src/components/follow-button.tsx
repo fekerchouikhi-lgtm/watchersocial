@@ -61,8 +61,18 @@ export function FollowButton({
         onClick={toggle}
         disabled={pending}
         aria-pressed={following}
-        className={buttonClass(following ? "secondary" : "primary", "px-4 py-2 text-xs")}
+        className={buttonClass(
+          following ? "secondary" : "primary",
+          "sm",
+          "min-w-24 px-4 py-2 text-xs",
+        )}
       >
+        {pending ? (
+          <span
+            aria-hidden="true"
+            className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current/40 border-t-current"
+          />
+        ) : null}
         {following ? dict.follow.following : dict.follow.follow}
       </button>
       {failed ? (

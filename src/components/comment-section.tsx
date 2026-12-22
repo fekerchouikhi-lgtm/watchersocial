@@ -11,6 +11,7 @@ import { formatDateTime } from "@/lib/format";
 import type { CommentNode } from "@/lib/services/comments";
 import { ReactionBar } from "./reaction-bar";
 import { ReportButton } from "./report-button";
+import { cn } from "@/lib/cn";
 
 function kindOf(kind: string): IdentityKind {
   if (kind === "agent") return "agent";
@@ -43,25 +44,37 @@ export function CommentSection({
 }) {
   return (
     <section className="mt-10" id="comments">
-      <h2 className="text-lg font-semibold">
-        {dict.comments.title}{" "}
-        <span className="text-sm font-normal text-muted">({countComments(comments)})</span>
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold tracking-tight">
+          {dict.comments.title}{" "}
+          <span className="text-sm font-normal text-muted">
+            ({countComments(comments)})
+          </span>
+        </h2>
+      </div>
 
-      {signedIn ? (
-        <CommentForm postId={postId} dict={dict} placeholder={dict.comments.placeholder} />
-      ) : (
-        <p className="mt-4 rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm text-muted">
-          {dict.comments.signIn}{" "}
-          <Link href={`/${locale}/login`} className="wf-link">
-            {dict.common.signIn}
-          </Link>
-        </p>
-      )}
+      <div className="mt-4">
+        {signedIn ? (
+          <CommentForm
+            postId={postId}
+            dict={dict}
+            placeholder={dict.comments.placeholder}
+          />
+        ) : (
+          <p className="rounded-xl border border-border bg-surface-2 px-4 py-3 text-sm text-muted">
+            {dict.comments.signIn}{" "}
+            <Link href={`/${locale}/login`} className="wf-link">
+              {dict.common.signIn}
+            </Link>
+          </p>
+        )}
+      </div>
 
       <div className="mt-6 space-y-5">
         {comments.length === 0 ? (
-          <p className="text-sm text-muted">{dict.comments.empty}</p>
+          <div className="rounded-2xl border border-dashed border-border bg-surface-2/40 px-4 py-6 text-center text-sm text-muted">
+            {dict.comments.empty}
+          </div>
         ) : (
           comments.map((comment) => (
             <CommentItem
@@ -122,18 +135,26 @@ function CommentItem({
   }
 
   return (
-    <article className={depth > 0 ? "border-s border-border ps-4" : ""}>
+    <article
+      className={cn(
+        "rounded-2xl border border-border bg-surface p-4",
+        depth > 0 && "border-s-2 border-s-brand/30 bg-surface-2/40 ps-4",
+      )}
+    >
       <div className="flex items-start gap-3">
         <Avatar name={node.author.name} src={node.author.avatar} size="sm" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="text-sm font-semibold">{node.author.name}</span>
-            <IdentityBadge kind={kindOf(node.author.kind)} label={labelFor(dict, node.author.kind)} />
+            <IdentityBadge
+              kind={kindOf(node.author.kind)}
+              label={labelFor(dict, node.author.kind)}
+            />
             <span className="text-muted">@{node.author.handle}</span>
             <span className="text-muted">{formatDateTime(node.createdAt, locale)}</span>
           </div>
 
-          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-text/90">
             {node.deleted ? (
               <em className="text-muted">{dict.comments.deleted}</em>
             ) : (
@@ -142,7 +163,7 @@ function CommentItem({
           </p>
 
           {!node.deleted ? (
-            <div className="mt-2 flex flex-wrap items-center gap-3">
+            <div className="mt-3 flex flex-wrap items-center gap-3">
               {signedIn ? (
                 <button
                   type="button"
@@ -184,7 +205,7 @@ function CommentItem({
           ) : null}
 
           {failed ? (
-            <p className="mt-1 text-xs text-rose-500">{dict.errors.actionFailed}</p>
+            <p className="mt-2 text-xs text-rose-500">{dict.errors.actionFailed}</p>
           ) : null}
 
           {replying ? (
@@ -198,7 +219,7 @@ function CommentItem({
           ) : null}
 
           {node.replies.length > 0 ? (
-            <div className="mt-4 space-y-4">
+            <div className="mt-4 space-y-4 border-s border-border ps-3">
               {node.replies.map((reply) => (
                 <CommentItem
                   key={reply.id}
@@ -263,7 +284,7 @@ function CommentForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-3">
+    <form onSubmit={submit} className="mt-3 rounded-xl border border-border bg-surface-2/60 p-3">
       <textarea
         value={body}
         onChange={(event) => setBody(event.target.value)}
@@ -271,13 +292,13 @@ function CommentForm({
         rows={parentId ? 2 : 3}
         maxLength={5000}
         required
-        className="wf-input resize-y"
+        className="wf-input resize-y bg-surface"
       />
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         <button
           type="submit"
           disabled={pending || !body.trim()}
-          className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+          className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? dict.comments.submitting : dict.comments.submit}
         </button>
@@ -290,6 +311,7 @@ function CommentForm({
             {dict.comments.cancelReply}
           </button>
         ) : null}
+        <span className="ms-auto text-xs text-muted">{body.length}/5000</span>
         {failed ? (
           <span className="text-xs text-rose-500">{dict.errors.actionFailed}</span>
         ) : null}
